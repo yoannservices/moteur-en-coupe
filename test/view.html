@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>dev</title>
+<style>html,body{margin:0;background:#101418;color:#ccd;font:14px monospace;overflow:hidden}#ui{position:fixed;left:10px;top:10px;z-index:2}</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/" } }</script></head>
+<body><div id="ui"></div><canvas id="gl"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ROSTER, engineById } from '../src/data/engines.js';
+import { defaultTune, getCfg } from '../src/logic/sim.js';
+import { buildEngine } from '../src/models/engine3d.js';
+const q = new URLSearchParams(location.search), id = q.get('e') || 'l4';
+const E = engineById(id), tune = defaultTune(E); const cfg = getCfg(E, tune);
+const r = new THREE.WebGLRenderer({ canvas: gl, antialias: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x10151a);
+scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.02, 40);
+const eng = buildEngine(E, cfg, tune); scene.add(eng.group);
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(0.6, 1.4, 1.5); scene.add(key); scene.add(new THREE.HemisphereLight(0x8aa3b8, 0x20242a, 0.6));
+const az = +(q.get('az') || 28) * Math.PI / 180, el = +(q.get('el') || 14) * Math.PI / 180, d = +(q.get('d') || 1.3), cy = +(q.get('cy') || 0.12);
+cam.position.set(Math.sin(az) * Math.cos(el) * d, cy + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d); const oc = new OrbitControls(cam, gl); oc.target.set(0, cy, 0); oc.update();
+let th = +(q.get('th') || 0), rpm = +(q.get('rpm') || 1500), last = performance.now();
+window.__dev = { eng, E, scene, cam, r, set(v) { Object.assign(S, v); } };
+const S = { theta: 0, rpm, thr: 0.8, load: 0.7, lam: 0.9, knock: 0, mf: 0, cut: false, fail: null, diesel: E.kind === 'diesel', direct: false, duty: 0.4, adv: 22, boost: 0.5, egt: 700, Tcool: 90, fan: true, fanSpin: 0 };
+r.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - last) / 1000); last = t; if (!q.has('freeze')) th += dt * (0.5 + S.rpm / 1500) * 2; S.theta = th; eng.update(S, dt); r.render(scene, cam); });
+document.getElementById('ui').textContent = ROSTER.map(e => e.id).join(' ') + ' — ?e=id&az=&el=&d=&cy=&th=&freeze';
+addEventListener('resize', () => { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+</script></body></html>
