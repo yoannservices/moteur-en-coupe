@@ -1,12 +1,12 @@
 # Moteur en coupe
 
-Version : 1.0.0 (2026-12-25)
+Version : 1.0.1 (2026-12-25)
 
 Jeu web 3D (2026-12-15). Sur un banc de mesure, un moteur coupé en deux tourne en direct : pistons, bielles, vilebrequin, soupapes, arbres à cames, courroie, turbos, radiateur et ventilateur sont animés, avec la combustion visible, l'injection, l'étincelle et la braise des gaz d'échappement. Chaque moteur a **34 emplacements de pièces** (injection, carburant, radiateur, turbo…) à améliorer et à régler, puis on lance une **mesure pleine charge** (courbe de puissance et de couple). Les primes paient les pièces et les moteurs suivants. Pousse un réglage trop loin : ça claque, ça chauffe, une bielle perce le bloc.
 
 Inspiré de « Advanced Engine Simulator » (Roblox) : vue en coupe, emplacements de pièces, banc, cartes de calculateur. Tout le reste (DA, modèles, simulation, sons) est fait ici, sans fichier audio ni modèle importé.
 
-Ouvrir avec le serveur du site : `npx --yes http-server . -p 5180 -c-1` depuis `public\web\`, puis http://localhost:5180/loisirs/moteur-en-coupe/.
+Ouvrir avec le serveur du site : `python -m http.server 8000` depuis `public\web\`, puis http://localhost:8000/loisirs/moteur-en-coupe/.
 
 ## Contenu
 
